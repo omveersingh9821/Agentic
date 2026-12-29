@@ -33,3 +33,13 @@ KNOWLEDGE_DIR = os.getenv("AGENTIC_KNOWLEDGE_DIR", "knowledge")
 QDRANT_URL = os.getenv("QDRANT_URL") or os.getenv("CLUSTER_END_POINT")
 QDRANT_API_KEY = os.getenv("QDRANT_API_KEY") or os.getenv("VECTOR_DB")
 QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION", "skynest_policies")
+
+# Where traces are saved (Topic 9). ":memory:" = RAM only, used by tests.
+TRACES_DB = os.getenv("AGENTIC_TRACES_DB", "data/traces.sqlite")
+
+# Which tracing backends are on (Topic 9). Comma-separated, any of:
+#   local      our own tracer → data/traces.sqlite, /traces-ui
+#   langfuse   Langfuse cloud (needs LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY, LANGFUSE_BASE_URL)
+#   langsmith  LangSmith (needs LANGSMITH_API_KEY)
+# Switching provider = change this line in .env. No code changes.
+TRACING = [name.strip() for name in os.getenv("AGENTIC_TRACING", "local").split(",") if name]

@@ -59,7 +59,7 @@ def build_graph(model_name):
     return graph.compile(checkpointer=memory)
 
 
-def run_graph_agent(goal, model_name=config.MODEL, thread_id=None):
+def run_graph_agent(goal, model_name=config.MODEL, thread_id=None, callbacks=None):
     # New conversation if no thread_id was given.
     thread_id = thread_id or str(uuid.uuid4())
     run_config = {"configurable": {"thread_id": thread_id}, "recursion_limit": MAX_STEPS * 2 + 1}
@@ -70,7 +70,10 @@ def run_graph_agent(goal, model_name=config.MODEL, thread_id=None):
     previous = len(graph.get_state(run_config).values.get("messages", []))
 
     try:
-        result = graph.invoke({"messages": [{"role": "user", "content": goal}]}, run_config)
+        result = graph.invoke(
+            {"messages": [{"role": "user", "content": goal}]},
+            {**run_config, "callbacks": callbacks},
+        )
     except GraphRecursionError:
         return {"thread_id": thread_id, "answer": "Stopped: reached the step limit.", "steps": []}
 

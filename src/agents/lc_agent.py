@@ -14,7 +14,7 @@ MAX_STEPS = 10
 
 
 # --- Agent ---
-def run_lc_agent(goal, model_name=config.MODEL):
+def run_lc_agent(goal, model_name=config.MODEL, callbacks=None):
     # If the main model fails (provider down, rate limit, timeout),
     # LangChain retries the same step with the next backup model.
     middleware = []
@@ -33,7 +33,7 @@ def run_lc_agent(goal, model_name=config.MODEL):
         # Each step = 1 model call + 1 tool call, so the graph limit is about 2 x MAX_STEPS.
         result = agent.invoke(
             {"messages": [{"role": "user", "content": goal}]},
-            config={"recursion_limit": MAX_STEPS * 2 + 1},
+            config={"recursion_limit": MAX_STEPS * 2 + 1, "callbacks": callbacks},
         )
     except GraphRecursionError:
         return {"model": model_name, "answer": "Stopped: reached the step limit.", "steps": []}

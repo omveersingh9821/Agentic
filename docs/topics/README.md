@@ -19,8 +19,8 @@ Diagrams are Mermaid: they render in VS Code's Markdown preview (Cmd+Shift+V) an
 | 6 | [RAG with Qdrant](06-rag.md) | `rag/`, `agents/rag_agent.py`, `knowledge/` | `/rag/ingest`, `/rag/search`, `/rag/ask` | ✅ |
 | 7 | [Multi-agent (supervisor + specialists)](07-multi-agent.md) | `agents/team_agent.py` | `/team`, `/team-graph` | ✅ |
 | 8 | [MCP (plug in external tools)](08-mcp.md) | `mcp_servers/skynest_server.py`, `agents/mcp_agent.py` | `/mcp/tools`, `/mcp-agent` | ✅ |
-| 9 | Observability (tracing, cost) | | | next |
-| 10 | Evals | | | |
+| 9 | [Observability (tracing, cost)](09-observability.md) | `observability/`, `static/traces.html` | `/traces`, `/traces/{id}`, `/traces-ui` | ✅ |
+| 10 | Evals | | | next |
 | 11 | Guardrails (prompt injection, limits) | | | |
 | 12 | Deployment | | | |
 
@@ -29,7 +29,7 @@ Diagrams are Mermaid: they render in VS Code's Markdown preview (Cmd+Shift+V) an
 ```
 src/
 ├── api.py                  # FastAPI app: every endpoint
-├── static/stream.html      # demo page for streaming (Topic 4)
+├── static/                 # demo pages: stream.html (Topic 4), traces.html (Topic 9)
 ├── core/                   # shared by everything
 │   ├── config.py           #   settings from .env
 │   ├── llm.py              #   plain Anthropic SDK client
@@ -37,6 +37,11 @@ src/
 │   └── models.py           #   any provider + fallbacks, embeddings (LangChain)
 ├── mcp_servers/            # Topic 8: our MCP server (tools for any MCP app)
 │   └── skynest_server.py   #   search_policies, get_weather, calculate
+├── observability/          # Topic 9: traces, timing, tokens, cost
+│   ├── backends.py         #   local / langfuse / langsmith, chosen in .env
+│   ├── tracer.py           #   LangChain callback that records every step
+│   ├── store.py            #   saves traces in SQLite
+│   └── pricing.py          #   $ per model
 ├── rag/                    # Topic 6: search our own documents
 │   ├── database.py         #   Qdrant connection
 │   ├── ingest.py           #   load → split → embed → store in Qdrant

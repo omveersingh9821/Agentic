@@ -95,10 +95,11 @@ def build_graph(model_name):
     return graph.compile()
 
 
-def run_plan_agent(goal, model_name=config.MODEL):
+def run_plan_agent(goal, model_name=config.MODEL, callbacks=None):
     graph = build_graph(model_name)
     # Each plan step is one graph step, so allow a few more than MAX_PLAN_STEPS.
-    result = graph.invoke({"goal": goal, "results": []}, {"recursion_limit": MAX_PLAN_STEPS + 5})
+    run_config = {"recursion_limit": MAX_PLAN_STEPS + 5, "callbacks": callbacks}
+    result = graph.invoke({"goal": goal, "results": []}, run_config)
     return {
         "model": model_name,
         "plan": result["plan"],

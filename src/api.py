@@ -3,6 +3,7 @@
 # Each new module adds one more endpoint here.
 
 import json
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
@@ -26,11 +27,23 @@ from core import config
 from core.llm import ask
 from core.memory import delete_thread, get_messages, list_threads
 from core.models import list_models, make_model
+from observability.backends import TraceSession, get_langfuse
+from observability.store import get_trace, list_traces
 from rag.ingest import build_index
 from rag.retriever import search
 from schemas.outputs import SupportTicket, WeatherReport
 
-app = FastAPI(title="Agentic AI")
+
+@asynccontextmanager
+async def lifespan(app):
+    """Code before `yield` runs at startup, code after it at shutdown."""
+    yield
+    # Shutdown: send any traces still waiting in memory (Topic 9).
+    if "langfuse" in config.TRACING:
+        get_langfuse().flush()
+
+
+app = FastAPI(title="Agentic AI", lifespan=lifespan)
 
 
 # Body for POST /ask: {"question": "...", "model": "gpt-5.5"}  (model is optional)
@@ -83,6 +96,24 @@ class RagQuestion(BaseModel):
     model: str | None = None
 
 
+def traced(name, user_input, run):
+    """Topic 9: run an agent with every tracing backend from .env (AGENTIC_TRACING).
+    `run` is a function that takes the callbacks list and runs the agent."""
+    session = TraceSession(config.TRACING, name, user_input)
+    try:
+        result = run(session.callbacks)
+    except Exception as error:
+        session.end(error=str(error))  # failed runs are traced too: that's when you need them
+        raise
+    trace = session.end(output=result.get("answer"))
+    if trace is None:  # local tracing is off: nothing to summarise here
+        return result
+    summary_keys = ["trace_id", "total_ms", "model_calls", "tool_calls", "tokens_in", "tokens_out"]
+    summary = {key: trace[key] for key in summary_keys}
+    summary["cost_usd"] = trace["cost_usd"]
+    return {**result, "trace": summary}
+
+
 def check_model(model_name):
     """Stop early with a clear message if the proxy doesn't offer this model."""
     if model_name not in list_models():
@@ -133,7 +164,7 @@ def lc_agent(body: LCGoal):
     model_name = body.model or config.MODEL
     check_model(model_name)
     try:
-        return run_lc_agent(body.goal, model_name)
+        return traced("lc-agent", body.goal, lambda cb: run_lc_agent(body.goal, model_name, cb))
     except Exception as error:
         # Reached only if the main model AND all backups failed.
         raise HTTPException(502, f"All models failed: {error}") from error
@@ -146,7 +177,11 @@ def graph_agent(body: GraphGoal):
     model_name = body.model or config.MODEL
     check_model(model_name)
     try:
-        return run_graph_agent(body.goal, model_name, body.thread_id)
+        return traced(
+            "graph-agent",
+            body.goal,
+            lambda cb: run_graph_agent(body.goal, model_name, body.thread_id, cb),
+        )
     except Exception as error:
         raise HTTPException(502, f"All models failed: {error}") from error
 
@@ -252,7 +287,7 @@ def plan_agent(body: LCGoal):
     model_name = body.model or config.MODEL
     check_model(model_name)
     try:
-        return run_plan_agent(body.goal, model_name)
+        return traced("plan-agent", body.goal, lambda cb: run_plan_agent(body.goal, model_name, cb))
     except Exception as error:
         raise HTTPException(502, f"Plan agent failed: {error}") from error
 
@@ -282,8 +317,14 @@ def rag_ask(body: RagQuestion):
     model_name = body.model or config.MODEL
     check_model(model_name)
     if body.mode == "classic":
-        return rag_answer(body.question, model_name)
-    return run_rag_agent(body.question, model_name)
+        return traced(
+            "rag-classic",
+            body.question,
+            lambda cb: rag_answer(body.question, model_name, callbacks=cb),
+        )
+    return traced(
+        "rag-agent", body.question, lambda cb: run_rag_agent(body.question, model_name, cb)
+    )
 
 
 # Topic 7 - Multi-agent: a supervisor sends work to specialist agents.
@@ -293,7 +334,7 @@ def team(body: LCGoal):
     model_name = body.model or config.MODEL
     check_model(model_name)
     try:
-        return run_team(body.goal, model_name)
+        return traced("team", body.goal, lambda cb: run_team(body.goal, model_name, cb))
     except Exception as error:
         raise HTTPException(502, f"Team failed: {error}") from error
 
@@ -321,3 +362,25 @@ async def mcp_agent(body: LCGoal):
         return await run_mcp_agent(body.goal, model_name)
     except Exception as error:
         raise HTTPException(502, f"MCP agent failed: {error}") from error
+
+
+# Topic 9 - Observability: every traced run is saved (data/traces.sqlite).
+@app.get("/traces")
+def traces(limit: int = 20):
+    """Recent runs: time, model calls, tool calls, tokens, cost."""
+    return {"traces": list_traces(limit)}
+
+
+@app.get("/traces/{trace_id}")
+def trace_detail(trace_id: str):
+    """One run's full timeline: every model call and tool call, in order."""
+    trace = get_trace(trace_id)
+    if trace is None:
+        raise HTTPException(404, "No trace with this id.")
+    return trace
+
+
+@app.get("/traces-ui")
+def traces_ui():
+    """A small web page to browse traces as timelines."""
+    return FileResponse(Path(__file__).parent / "static" / "traces.html")

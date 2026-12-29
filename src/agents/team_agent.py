@@ -131,11 +131,11 @@ def build_graph(model_name):
     return graph.compile()
 
 
-def run_team(question, model_name=config.MODEL):
+def run_team(question, model_name=config.MODEL, callbacks=None):
     graph = build_graph(model_name)
     result = graph.invoke(
         {"question": question, "task": "", "notes": [], "answer": ""},
-        {"recursion_limit": MAX_TURNS * 2 + 5},
+        {"recursion_limit": MAX_TURNS * 2 + 5, "callbacks": callbacks},
     )
     return {
         "model": model_name,

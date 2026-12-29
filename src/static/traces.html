@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!-- Topic 9: browse saved traces. Left: recent runs. Right: one run as a timeline. -->
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Agent traces</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 24px; display: flex; gap: 24px; }
+    #list { width: 340px; } #detail { flex: 1; }
+    .run { padding: 8px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 6px; cursor: pointer; font-size: 13px; }
+    .run:hover { background: #f5f5f5; }
+    .muted { color: #666; font-size: 12px; }
+    .row { display: flex; align-items: center; font-size: 13px; margin: 3px 0; }
+    .label { width: 210px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track { flex: 1; position: relative; height: 18px; background: #f3f3f3; border-radius: 3px; }
+    .bar { position: absolute; height: 18px; border-radius: 3px; min-width: 2px; }
+    .model { background: #818cf8; } .tool { background: #34d399; } .error { background: #f87171; }
+    .info { width: 220px; padding-left: 8px; color: #444; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div id="list"><h3>Recent runs</h3></div>
+  <div id="detail"><h3>Click a run</h3></div>
+
+<script>
+const money = (c) => c == null ? "cost unknown" : "$" + c.toFixed(4);
+
+async function loadList() {
+  const {traces} = await (await fetch("/traces")).json();
+  const list = document.getElementById("list");
+  for (const t of traces) {
+    const div = document.createElement("div");
+    div.className = "run";
+    div.innerHTML = `<b>${t.name}</b> · ${(t.total_ms / 1000).toFixed(1)} s · ${money(t.cost_usd)}
+      <div class="muted">${t.input.slice(0, 60)}</div>
+      <div class="muted">${t.model_calls} model calls · ${t.tool_calls} tool calls · ${t.tokens_in + t.tokens_out} tokens</div>`;
+    div.onclick = () => showTrace(t.trace_id);
+    list.appendChild(div);
+  }
+}
+
+async function showTrace(id) {
+  const t = await (await fetch("/traces/" + id)).json();
+  const detail = document.getElementById("detail");
+  detail.innerHTML = `<h3>${t.name}: ${t.input}</h3>
+    <p class="muted">${(t.total_ms / 1000).toFixed(1)} s total · ${t.model_calls} model calls ·
+    ${t.tool_calls} tool calls · in ${t.tokens_in} / out ${t.tokens_out} tokens · ${money(t.cost_usd)}</p>`;
+
+  // One row per step. The bar starts when the step started and is as long as it took.
+  for (const e of t.events) {
+    const left = (e.at_ms / t.total_ms) * 100;
+    const width = (e.ms / t.total_ms) * 100;
+    const kind = e.error || (e.output || "").startsWith("Error") ? "error" : e.type;
+    const info = e.type === "model"
+      ? `${e.ms} ms · in ${e.tokens_in} / out ${e.tokens_out} · ${money(e.cost)}`
+      : `${e.ms} ms · ${(e.error || e.output || "").slice(0, 40)}`;
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = `<div class="label">${e.type === "model" ? "🧠" : "🔧"} ${e.name}</div>
+      <div class="track"><div class="bar ${kind}" style="left:${left}%;width:${width}%"></div></div>
+      <div class="info">${info}</div>`;
+    row.title = JSON.stringify(e, null, 2);  // hover to see everything
+    detail.appendChild(row);
+  }
+}
+
+loadList();
+</script>
+</body>
+</html>

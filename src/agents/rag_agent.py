@@ -23,12 +23,12 @@ RAG_RULES = (
 
 
 # --- 1. Classic RAG: one search, one model call ---
-def rag_answer(question, model_name=config.MODEL, k=3):
+def rag_answer(question, model_name=config.MODEL, k=3, callbacks=None):
     chunks = search(question, k=k)  # step 1: retrieve
     context = "\n\n".join(f"[source: {c['source']}]\n{c['text']}" for c in chunks)
 
     prompt = f"{RAG_RULES}\n\nDocuments:\n{context}\n\nQuestion: {question}"  # step 2: augment
-    reply = make_model(model_name).invoke(prompt)  # step 3: generate
+    reply = make_model(model_name).invoke(prompt, config={"callbacks": callbacks})  # 3: generate
 
     return {
         "mode": "classic",
@@ -38,14 +38,16 @@ def rag_answer(question, model_name=config.MODEL, k=3):
 
 
 # --- 2. Agentic RAG: search is just a tool the agent can use (or not) ---
-def run_rag_agent(question, model_name=config.MODEL):
+def run_rag_agent(question, model_name=config.MODEL, callbacks=None):
     agent = create_agent(
         model=make_model(model_name),
         tools=[search_docs, calculator],
         system_prompt="You are SkyNest Air's support assistant. Use search_docs for policy "
         "questions, and calculator for any math. " + RAG_RULES,
     )
-    result = agent.invoke({"messages": [{"role": "user", "content": question}]})
+    result = agent.invoke(
+        {"messages": [{"role": "user", "content": question}]}, config={"callbacks": callbacks}
+    )
     messages = result["messages"]
 
     # Show what the agent searched for, so we can see its decisions.
