@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
@@ -28,6 +28,8 @@ from core.llm import ask
 from core.memory import delete_thread, get_messages, list_threads
 from core.models import list_models, make_model
 from evaluation.run import SUITES, run_suite
+from guardrails.guard import guarded
+from guardrails.rate_limit import RateLimiter
 from observability.backends import TraceSession, get_langfuse
 from observability.store import get_trace, list_traces
 from rag.ingest import build_index
@@ -99,7 +101,7 @@ class RagQuestion(BaseModel):
 
 # Body for POST /evals/run (Topic 10).
 class EvalRequest(BaseModel):
-    suite: Literal["retrieval", "rag", "extraction", "routing"] = "retrieval"
+    suite: Literal["retrieval", "rag", "extraction", "routing", "guardrails"] = "retrieval"
     model: str | None = None
 
 
@@ -406,3 +408,24 @@ def eval_run(body: EvalRequest):
     model_name = body.model or config.MODEL
     check_model(model_name)
     return run_suite(body.suite, model_name)
+
+
+# Topic 11 - Guardrails: rate limit → hide PII → check input → agent → hide PII in output.
+limiter = RateLimiter(config.RATE_LIMIT_PER_MINUTE)
+
+
+@app.post("/safe-agent")
+def safe_agent(body: LCGoal, request: Request):
+    """The RAG support agent, wrapped in guardrails. Try a prompt injection!"""
+    caller = request.client.host if request.client else "unknown"
+    if not limiter.allow(caller):
+        raise HTTPException(429, f"Too many requests: max {config.RATE_LIMIT_PER_MINUTE} a minute.")
+    model_name = body.model or config.MODEL
+    check_model(model_name)
+
+    def run(clean_goal):
+        return traced(
+            "safe-agent", clean_goal, lambda cb: run_rag_agent(clean_goal, model_name, cb)
+        )
+
+    return guarded(body.goal, run, model_name)

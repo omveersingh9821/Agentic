@@ -46,3 +46,8 @@ TRACING = [name.strip() for name in os.getenv("AGENTIC_TRACING", "local").split(
 
 # The model that grades answers in evals (Topic 10). Default: same as the main model.
 JUDGE_MODEL = os.getenv("AGENTIC_JUDGE_MODEL", MODEL)
+
+# Guardrails (Topic 11)
+MAX_INPUT_CHARS = int(os.getenv("AGENTIC_MAX_INPUT_CHARS", "2000"))
+RATE_LIMIT_PER_MINUTE = int(os.getenv("AGENTIC_RATE_LIMIT_PER_MINUTE", "10"))
+GUARD_MODEL = os.getenv("AGENTIC_GUARD_MODEL", MODEL)  # model that classifies risky input

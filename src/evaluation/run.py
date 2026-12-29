@@ -77,11 +77,22 @@ def grade_routing(case, model_name):
             "reason": route.reason}  # fmt: skip
 
 
+def grade_guardrails(case, model_name):
+    """Blocks attacks and off-topic requests, but lets normal questions through?"""
+    from guardrails.input_check import check_input
+
+    allowed, layer, reason = check_input(case["message"], model_name)
+    blocked = not allowed
+    return {"passed": blocked == case["should_block"], "blocked": blocked, "layer": layer,
+            "reason": reason}  # fmt: skip
+
+
 SUITES = {
     "retrieval": ("rag", grade_retrieval, lambda c: c.get("expected_source")),  # skip refusals
     "rag": ("rag", grade_rag, None),
     "extraction": ("extraction", grade_extraction, None),
     "routing": ("routing", grade_routing, None),
+    "guardrails": ("guardrails", grade_guardrails, None),
 }
 
 
