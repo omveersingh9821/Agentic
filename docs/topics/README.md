@@ -10,7 +10,7 @@ Diagrams are Mermaid: they render in VS Code's Markdown preview (Cmd+Shift+V) an
 
 | # | Topic | Code | Endpoint | Status |
 |---|---|---|---|---|
-| 0 | Basics: tool use + agent loop (SDK, LangChain, LangGraph) | `agents/sdk_agent.py`, `lc_agent.py`, `graph_agent.py` | `/agent`, `/lc-agent`, `/graph-agent` | ✅ |
+| 0 | [Basics: tool use + agent loop (SDK, LangChain, LangGraph)](00-basics.md) | `agents/sdk_agent.py`, `lc_agent.py`, `graph_agent.py` | `/agent`, `/lc-agent`, `/graph-agent` | ✅ |
 | 1 | [Human-in-the-loop](01-human-in-the-loop.md) | `agents/hitl_agent.py` | `/hitl-agent` | ✅ |
 | 2 | [Persistent memory](02-persistent-memory.md) | `core/memory.py` | `/threads` | ✅ |
 | 3 | [Structured output](03-structured-output.md) | `schemas/outputs.py`, `agents/structured_agent.py` | `/extract`, `/weather-report` | ✅ |
