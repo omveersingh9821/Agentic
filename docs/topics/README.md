@@ -20,8 +20,8 @@ Diagrams are Mermaid: they render in VS Code's Markdown preview (Cmd+Shift+V) an
 | 7 | [Multi-agent (supervisor + specialists)](07-multi-agent.md) | `agents/team_agent.py` | `/team`, `/team-graph` | ✅ |
 | 8 | [MCP (plug in external tools)](08-mcp.md) | `mcp_servers/skynest_server.py`, `agents/mcp_agent.py` | `/mcp/tools`, `/mcp-agent` | ✅ |
 | 9 | [Observability (tracing, cost)](09-observability.md) | `observability/`, `static/traces.html` | `/traces`, `/traces/{id}`, `/traces-ui` | ✅ |
-| 10 | Evals | | | next |
-| 11 | Guardrails (prompt injection, limits) | | | |
+| 10 | [Evals](10-evals.md) | `evaluation/`, `evals/datasets/` | `/evals/suites`, `/evals/run` | ✅ |
+| 11 | Guardrails (prompt injection, limits) | | | next |
 | 12 | Deployment | | | |
 
 ## Folder structure
@@ -35,6 +35,7 @@ src/
 │   ├── llm.py              #   plain Anthropic SDK client
 │   ├── memory.py           #   SQLite checkpointer: saved conversations
 │   └── models.py           #   any provider + fallbacks, embeddings (LangChain)
+├── evaluation/             # Topic 10: graders.py (code checks + LLM judge), run.py (runner)
 ├── mcp_servers/            # Topic 8: our MCP server (tools for any MCP app)
 │   └── skynest_server.py   #   search_policies, get_weather, calculate
 ├── observability/          # Topic 9: traces, timing, tokens, cost
@@ -64,6 +65,7 @@ src/
     ├── team_agent.py       #   Topic 7: supervisor + specialist agents
     └── mcp_agent.py        #   Topic 8: agent with tools from an MCP server
 knowledge/                  # documents for RAG (sample: SkyNest Air policies)
+evals/datasets/             # eval test cases (.jsonl); evals/results/ = reports (git-ignored)
 docs/topics/                # theory per topic (this folder)
 tests/                      # one test file per code file
 ```

@@ -27,6 +27,7 @@ from core import config
 from core.llm import ask
 from core.memory import delete_thread, get_messages, list_threads
 from core.models import list_models, make_model
+from evaluation.run import SUITES, run_suite
 from observability.backends import TraceSession, get_langfuse
 from observability.store import get_trace, list_traces
 from rag.ingest import build_index
@@ -93,6 +94,12 @@ class SearchRequest(BaseModel):
 class RagQuestion(BaseModel):
     question: str
     mode: Literal["agent", "classic"] = "agent"
+    model: str | None = None
+
+
+# Body for POST /evals/run (Topic 10).
+class EvalRequest(BaseModel):
+    suite: Literal["retrieval", "rag", "extraction", "routing"] = "retrieval"
     model: str | None = None
 
 
@@ -384,3 +391,18 @@ def trace_detail(trace_id: str):
 def traces_ui():
     """A small web page to browse traces as timelines."""
     return FileResponse(Path(__file__).parent / "static" / "traces.html")
+
+
+# Topic 10 - Evals: score the agents on fixed test cases (evals/datasets/).
+@app.get("/evals/suites")
+def eval_suites():
+    """The eval suites you can run."""
+    return {"suites": list(SUITES)}
+
+
+@app.post("/evals/run")
+def eval_run(body: EvalRequest):
+    """Run one suite and return the score plus every case. Costs a little (except retrieval)."""
+    model_name = body.model or config.MODEL
+    check_model(model_name)
+    return run_suite(body.suite, model_name)

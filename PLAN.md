@@ -22,6 +22,7 @@ AgenticAI/
 ├── src/
 │   ├── api.py            # FastAPI app: every endpoint
 │   ├── core/             # config.py, llm.py (Anthropic SDK), models.py (any provider + fallbacks), memory.py (SQLite)
+│   ├── evaluation/       # graders.py, run.py — Topic 10
 │   ├── mcp_servers/      # skynest_server.py: our MCP server (Topic 8)
 │   ├── observability/    # backends.py (local/langfuse/langsmith via .env), tracer.py, store.py, pricing.py — Topic 9
 │   ├── rag/              # database.py (Qdrant), ingest.py (load, split, embed, store), retriever.py (search) — Topic 6
@@ -32,7 +33,7 @@ AgenticAI/
 ├── knowledge/            # documents for RAG (sample SkyNest Air policies)
 ├── docs/topics/          # theory per topic: what, why, when, alternatives, Mermaid diagrams
 ├── tests/                # pytest, mirrors src/
-└── evals/                # eval datasets + runners          (M10)
+└── evals/                # datasets/*.jsonl (test cases), results/ (git-ignored) — Topic 10
 ```
 Folders are created only when their module starts.
 
@@ -202,3 +203,4 @@ _Append one entry per session: date · what was covered · what's next · open q
 - **2026-12-30** · **Topic 8: MCP**: `mcp_servers/skynest_server.py` (FastMCP: 3 tools, 1 resource, 1 prompt; stdio; quiet logs), `agents/mcp_agent.py` (langchain-mcp-adapters `MultiServerMCPClient` → `create_agent`, async). `GET /mcp/tools`, `POST /mcp-agent` (async). Checked live on Claude and GPT ✅. Doc includes Claude Code / MCP Inspector commands. 42 tests pass. **Next:** Topic 9, observability.
 - **2026-12-30** · **Topic 9: Observability**: `observability/tracer.py` (BaseCallbackHandler: model + tool spans, tokens, timing, errors), `pricing.py` (Claude prices; unknown = null), `store.py` (`data/traces.sqlite`). `callbacks` arg added to lc/graph/plan/team/rag agents; `traced()` helper in api adds a `trace` summary to replies. `GET /traces`, `/traces/{id}`, `/traces-ui` (timeline page). Live: team run 29.4 s, 9 model + 4 tool calls, $0.071, revealed a hidden weather-tool failure + retry ✅. 45 tests pass. **Next:** Topic 10, evals.
 - **2026-12-30** · Tracing providers made **switchable by config**: `observability/backends.py` (adapter pattern: Local, Langfuse, LangSmith; `TraceSession`), `AGENTIC_TRACING` in `.env` (now `local,langfuse`). Langfuse v5 verified live: runs appear by name with nested model/tool steps; filtered the Anthropic SDK's duplicate OTel spans. Tracing failures never break requests. FastAPI `lifespan` flushes on shutdown. LangSmith backend included but untested (no key). 49 tests pass.
+- **2026-12-30** · **Topic 10: Evals**: `evals/datasets/` (rag 11, extraction 5, routing 5 cases), `evaluation/graders.py` (code checks + LLM judge with `Verdict`), `evaluation/run.py` (parallel runner, JSON reports, CLI), `first_route()` for routing evals. `GET /evals/suites`, `POST /evals/run`. Results: Claude and GPT 100% on all suites. Lessons: found a grader bug (8/11 was the grader's fault); a "bad prompt" regression dropped rag 11/11 → 1/11 (sources missing). 54 tests pass. **Next:** Topic 11, guardrails.

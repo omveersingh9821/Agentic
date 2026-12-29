@@ -43,3 +43,6 @@ TRACES_DB = os.getenv("AGENTIC_TRACES_DB", "data/traces.sqlite")
 #   langsmith  LangSmith (needs LANGSMITH_API_KEY)
 # Switching provider = change this line in .env. No code changes.
 TRACING = [name.strip() for name in os.getenv("AGENTIC_TRACING", "local").split(",") if name]
+
+# The model that grades answers in evals (Topic 10). Default: same as the main model.
+JUDGE_MODEL = os.getenv("AGENTIC_JUDGE_MODEL", MODEL)

@@ -146,3 +146,9 @@ def run_team(question, model_name=config.MODEL, callbacks=None):
 
 def draw_graph():
     return build_graph(config.MODEL).get_graph().draw_mermaid()
+
+
+def first_route(question, model_name=config.MODEL):
+    """Only the supervisor's FIRST decision (used by evals: cheap to test routing)."""
+    supervisor_model = make_model(model_name).with_structured_output(Route, method="json_schema")
+    return supervisor_model.invoke(SUPERVISOR_PROMPT.format(question=question, notes="(none yet)"))

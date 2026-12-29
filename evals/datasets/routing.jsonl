@@ -1,0 +1,5 @@
+{"id": "pure-weather", "question": "What's the weather in Mumbai?", "expected_first": "weather_expert"}
+{"id": "pure-policy", "question": "Can I get a refund on a Flex fare?", "expected_first": "policy_expert"}
+{"id": "pet-rule", "question": "Can my cat travel in the cabin?", "expected_first": "policy_expert"}
+{"id": "loyalty", "question": "How do I reach Gold tier?", "expected_first": "policy_expert"}
+{"id": "weather-math", "question": "What's the temperature difference between Delhi and London?", "expected_first": "weather_expert"}

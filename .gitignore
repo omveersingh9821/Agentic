@@ -11,3 +11,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 dist/
+
+# eval reports (Topic 10)
+evals/results/
