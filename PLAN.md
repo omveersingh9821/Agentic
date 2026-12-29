@@ -22,8 +22,9 @@ AgenticAI/
 ├── src/
 │   ├── api.py            # FastAPI app: every endpoint
 │   ├── core/             # config.py, llm.py (Anthropic SDK), models.py (any provider + fallbacks), memory.py (SQLite)
+│   ├── schemas/          # Pydantic shapes for model outputs (Topic 3)
 │   ├── tools/            # basic.py (plain functions), langchain_tools.py (@tool + risky send_email)
-│   └── agents/           # prompts.py, sdk_agent, lc_agent, graph_agent, hitl_agent (one per topic)
+│   └── agents/           # prompts.py, sdk_agent, lc_agent, graph_agent, hitl_agent, structured_agent (one per topic)
 ├── docs/topics/          # theory per topic: what, why, when, alternatives, Mermaid diagrams
 ├── tests/                # pytest, mirrors src/
 └── evals/                # eval datasets + runners          (M10)
@@ -187,3 +188,4 @@ _Append one entry per session: date · what was covered · what's next · open q
 - **2026-12-29** · Reorganised `src/` into `core/`, `tools/`, `agents/` (imports and tests updated). Started topic-by-topic learning in `docs/topics/`. **Topic 1: Human-in-the-loop**: `agents/hitl_agent.py` (interrupt + Command), `send_email` risky tool, `POST /hitl-agent` + `/hitl-agent/resume`. Checked live: approve, reject and no-pause cases ✅. 18 tests pass. **Next:** Topic 2, persistent memory (SQLite).
 - **2026-12-29** · Flattened the layout: removed the `src/agentic/` package level, so `core/`, `tools/`, `agents/` and `api.py` sit directly in `src/`. Imports are now `from core import config`. `pyproject.toml`: `[tool.uv] package = false`, pytest `pythonpath = ["src"]`. Start with `uv run fastapi dev src/api.py`. 18 tests pass; server checked live ✅.
 - **2026-12-29** · **Topic 2: Persistent memory**: `core/memory.py` (SqliteSaver → `data/memory.sqlite`, git-ignored), used by graph and HITL agents. `GET /threads`, `GET/DELETE /threads/{id}`. Tests use `:memory:` (conftest). Checked live across a server restart: conversation remembered and paused approval resumed ✅. 20 tests pass. **Next:** Topic 3, structured output.
+- **2026-12-29** · **Topic 3: Structured output**: `schemas/outputs.py` (SupportTicket, WeatherReport), `agents/structured_agent.py` with 3 ways (SDK `messages.parse`, LangChain `with_structured_output(method="json_schema")`, `create_agent(response_format=...)`). `POST /extract`, `POST /weather-report`. Checked live on Claude, GPT and Gemini ✅. Learned: Opus 5.5 rejects forced tool calls, so use `json_schema`. 23 tests pass. **Next:** Topic 4, streaming.

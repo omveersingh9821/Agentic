@@ -11,10 +11,12 @@ from agents.graph_agent import draw_graph, run_graph_agent
 from agents.hitl_agent import is_waiting, resume_hitl_agent, run_hitl_agent
 from agents.lc_agent import run_lc_agent
 from agents.sdk_agent import run_agent
+from agents.structured_agent import extract_ticket, extract_ticket_sdk, run_weather_report
 from core import config
 from core.llm import ask
 from core.memory import delete_thread, get_messages, list_threads
 from core.models import list_models, make_model
+from schemas.outputs import SupportTicket, WeatherReport
 
 app = FastAPI(title="Agentic AI")
 
@@ -47,6 +49,13 @@ class GraphGoal(BaseModel):
 class Decision(BaseModel):
     thread_id: str
     decision: Literal["approve", "reject"]
+    model: str | None = None
+
+
+# Body for POST /extract. method "sdk" = Anthropic SDK (Claude only), "langchain" = any model.
+class ExtractRequest(BaseModel):
+    text: str
+    method: Literal["langchain", "sdk"] = "langchain"
     model: str | None = None
 
 
@@ -162,3 +171,23 @@ def forget_thread(thread_id: str):
     """Delete one conversation for good."""
     delete_thread(thread_id)
     return {"deleted": thread_id}
+
+
+# Topic 3 - Structured output: answers come back as typed JSON, not free text.
+# response_model=... also shows the exact output shape on the /docs page.
+@app.post("/extract", response_model=SupportTicket)
+def extract(body: ExtractRequest):
+    """Turn a messy customer message into a clean support ticket."""
+    if body.method == "sdk":
+        return extract_ticket_sdk(body.text)
+    model_name = body.model or config.MODEL
+    check_model(model_name)
+    return extract_ticket(body.text, model_name)
+
+
+@app.post("/weather-report", response_model=WeatherReport)
+def weather_report(body: LCGoal):
+    """An agent that uses tools, then answers as a WeatherReport object."""
+    model_name = body.model or config.MODEL
+    check_model(model_name)
+    return run_weather_report(body.goal, model_name)

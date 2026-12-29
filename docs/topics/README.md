@@ -13,8 +13,8 @@ Diagrams are Mermaid: they render in VS Code's Markdown preview (Cmd+Shift+V) an
 | 0 | Basics: tool use + agent loop (SDK, LangChain, LangGraph) | `agents/sdk_agent.py`, `lc_agent.py`, `graph_agent.py` | `/agent`, `/lc-agent`, `/graph-agent` | ✅ |
 | 1 | [Human-in-the-loop](01-human-in-the-loop.md) | `agents/hitl_agent.py` | `/hitl-agent` | ✅ |
 | 2 | [Persistent memory](02-persistent-memory.md) | `core/memory.py` | `/threads` | ✅ |
-| 3 | Structured output | | | next |
-| 4 | Streaming responses | | | |
+| 3 | [Structured output](03-structured-output.md) | `schemas/outputs.py`, `agents/structured_agent.py` | `/extract`, `/weather-report` | ✅ |
+| 4 | Streaming responses | | | next |
 | 5 | Planning (plan → execute) | | | |
 | 6 | RAG (search your own documents) | | | |
 | 7 | Multi-agent (supervisor + workers) | | | |
@@ -34,6 +34,8 @@ src/
 │   ├── llm.py              #   plain Anthropic SDK client
 │   ├── memory.py           #   SQLite checkpointer: saved conversations
 │   └── models.py           #   any provider + fallbacks (LangChain)
+├── schemas/                # shapes of model outputs (Pydantic)
+│   └── outputs.py          #   SupportTicket, WeatherReport
 ├── tools/                  # what agents can DO
 │   ├── basic.py            #   plain functions + JSON schemas (for the SDK agent)
 │   └── langchain_tools.py  #   same tools as @tool, plus risky send_email
@@ -42,7 +44,8 @@ src/
     ├── sdk_agent.py        #   Topic 0: hand-written loop
     ├── lc_agent.py         #   Topic 0: LangChain create_agent
     ├── graph_agent.py      #   Topic 0: LangGraph + memory
-    └── hitl_agent.py       #   Topic 1: human approval
+    ├── hitl_agent.py       #   Topic 1: human approval
+    └── structured_agent.py #   Topic 3: typed outputs (SDK, LangChain, agent)
 docs/topics/                # theory per topic (this folder)
 tests/                      # one test file per code file
 ```
