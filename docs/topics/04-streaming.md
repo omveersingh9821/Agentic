@@ -48,7 +48,22 @@ sequenceDiagram
     API-->>B: data: {"type":"done","thread_id":"..."}
 ```
 
-### Three layers, each passing pieces along
+### Four layers, each passing pieces along
+
+```mermaid
+flowchart TD
+    L1["<b>1. AI Model (LLM)</b><br/>Generates tokens and tool calls"]
+    L2["<b>2. Python Generator</b><br/>Receives chunks using yield"]
+    L3["<b>3. HTTP SSE</b><br/>Sends events to the frontend"]
+    L4["<b>4. Frontend</b><br/>Displays text and agent progress live"]
+    L1 --> L2 --> L3 --> L4
+    style L1 fill:#0b0f1a,stroke:#0b0f1a,color:#f2f2f2
+    style L2 fill:#0a1510,stroke:#0a1510,color:#f2f2f2
+    style L3 fill:#19130a,stroke:#19130a,color:#f2f2f2
+    style L4 fill:#0d0d1a,stroke:#0d0d1a,color:#f2f2f2
+```
+
+The same flow, with the code at each step:
 
 ```mermaid
 flowchart LR
