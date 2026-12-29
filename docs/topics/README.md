@@ -14,8 +14,8 @@ Diagrams are Mermaid: they render in VS Code's Markdown preview (Cmd+Shift+V) an
 | 1 | [Human-in-the-loop](01-human-in-the-loop.md) | `agents/hitl_agent.py` | `/hitl-agent` | ✅ |
 | 2 | [Persistent memory](02-persistent-memory.md) | `core/memory.py` | `/threads` | ✅ |
 | 3 | [Structured output](03-structured-output.md) | `schemas/outputs.py`, `agents/structured_agent.py` | `/extract`, `/weather-report` | ✅ |
-| 4 | Streaming responses | | | next |
-| 5 | Planning (plan → execute) | | | |
+| 4 | [Streaming](04-streaming.md) | `agents/stream_agent.py`, `static/stream.html` | `/stream/ask`, `/stream/agent`, `/stream-demo` | ✅ |
+| 5 | Planning (plan → execute) | | | next |
 | 6 | RAG (search your own documents) | | | |
 | 7 | Multi-agent (supervisor + workers) | | | |
 | 8 | MCP (plug in external tools) | | | |
@@ -29,6 +29,7 @@ Diagrams are Mermaid: they render in VS Code's Markdown preview (Cmd+Shift+V) an
 ```
 src/
 ├── api.py                  # FastAPI app: every endpoint
+├── static/stream.html      # demo page for streaming (Topic 4)
 ├── core/                   # shared by everything
 │   ├── config.py           #   settings from .env
 │   ├── llm.py              #   plain Anthropic SDK client
@@ -45,7 +46,8 @@ src/
     ├── lc_agent.py         #   Topic 0: LangChain create_agent
     ├── graph_agent.py      #   Topic 0: LangGraph + memory
     ├── hitl_agent.py       #   Topic 1: human approval
-    └── structured_agent.py #   Topic 3: typed outputs (SDK, LangChain, agent)
+    ├── structured_agent.py #   Topic 3: typed outputs (SDK, LangChain, agent)
+    └── stream_agent.py     #   Topic 4: streaming tokens and steps
 docs/topics/                # theory per topic (this folder)
 tests/                      # one test file per code file
 ```

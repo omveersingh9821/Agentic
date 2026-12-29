@@ -2,15 +2,19 @@
 # Then open http://127.0.0.1:8000/docs in your browser to try it.
 # Each new module adds one more endpoint here.
 
+import json
+from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
 from agents.graph_agent import draw_graph, run_graph_agent
 from agents.hitl_agent import is_waiting, resume_hitl_agent, run_hitl_agent
 from agents.lc_agent import run_lc_agent
 from agents.sdk_agent import run_agent
+from agents.stream_agent import stream_answer, stream_graph_agent
 from agents.structured_agent import extract_ticket, extract_ticket_sdk, run_weather_report
 from core import config
 from core.llm import ask
@@ -191,3 +195,31 @@ def weather_report(body: LCGoal):
     model_name = body.model or config.MODEL
     check_model(model_name)
     return run_weather_report(body.goal, model_name)
+
+
+# Topic 4 - Streaming: send events as they happen, using Server-Sent Events (SSE).
+# SSE format = lines of "data: <json>" separated by a blank line. Browsers understand it.
+def to_sse(events):
+    for event in events:
+        yield f"data: {json.dumps(event)}\n\n"
+
+
+@app.post("/stream/ask")
+def stream_ask(body: Question):
+    """Stream one answer token by token (Claude, Anthropic SDK). Try it with curl -N."""
+    return StreamingResponse(to_sse(stream_answer(body.question)), media_type="text/event-stream")
+
+
+@app.post("/stream/agent")
+def stream_agent(body: GraphGoal):
+    """Stream a whole agent run: tool calls, tool results, then the answer's tokens."""
+    model_name = body.model or config.MODEL
+    check_model(model_name)
+    events = stream_graph_agent(body.goal, model_name, body.thread_id)
+    return StreamingResponse(to_sse(events), media_type="text/event-stream")
+
+
+@app.get("/stream-demo")
+def stream_demo():
+    """A small web page that shows /stream/agent live. Open it in your browser."""
+    return FileResponse(Path(__file__).parent / "static" / "stream.html")

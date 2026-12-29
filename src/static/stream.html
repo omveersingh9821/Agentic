@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!-- Topic 4: a tiny page that reads the /stream/agent event stream and shows it live. -->
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Streaming agent</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; }
+    input { width: 75%; padding: 8px; font-size: 15px; }
+    button { padding: 8px 14px; font-size: 15px; }
+    .step { color: #555; font-size: 14px; margin: 4px 0; }
+    #answer { white-space: pre-wrap; margin-top: 16px; font-size: 16px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <h2>Streaming agent</h2>
+  <input id="goal" value="Weather in Delhi and London? Which is warmer?">
+  <button onclick="run()">Ask</button>
+  <div id="steps"></div>
+  <div id="answer"></div>
+
+<script>
+async function run() {
+  const steps = document.getElementById("steps");
+  const answer = document.getElementById("answer");
+  steps.innerHTML = ""; answer.textContent = "";
+
+  // POST the goal, then read the response body piece by piece as it arrives.
+  const response = await fetch("/stream/agent", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({goal: document.getElementById("goal").value}),
+  });
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  while (true) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, {stream: true});
+
+    // SSE events are separated by a blank line: "data: {...}\n\n"
+    const parts = buffer.split("\n\n");
+    buffer = parts.pop();  // keep an unfinished event for the next round
+    for (const part of parts) {
+      const event = JSON.parse(part.replace("data: ", ""));
+      show(event, steps, answer);
+    }
+  }
+}
+
+function show(event, steps, answer) {
+  const line = document.createElement("div");
+  line.className = "step";
+  if (event.type === "tool_call")   line.textContent = "🔧 " + event.tool + " " + JSON.stringify(event.args);
+  if (event.type === "tool_result") line.textContent = "✅ " + event.result;
+  if (event.type === "done")        line.textContent = "— done —";
+  if (event.type === "token")       answer.textContent += event.text;  // grows word by word
+  else steps.appendChild(line);
+}
+</script>
+</body>
+</html>
