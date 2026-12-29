@@ -1,0 +1,22 @@
+# All settings live here. They come from the .env file.
+
+import os
+
+from dotenv import load_dotenv
+
+# Read the .env file and put its values into the environment.
+# This includes ANTHROPIC_API_KEY and ANTHROPIC_BASE_URL.
+load_dotenv()
+
+MODEL = os.getenv("AGENTIC_MODEL", "claude-opus-5-5")
+MAX_TOKENS = int(os.getenv("AGENTIC_MAX_TOKENS", "1024"))
+
+# If the main model fails, try these in order (different providers = safer).
+# In .env: AGENTIC_FALLBACK_MODELS=gpt-5.5,gemini/gemini-3.1-flash-lite-preview
+FALLBACK_MODELS = os.getenv(
+    "AGENTIC_FALLBACK_MODELS", "gpt-5.5,gemini/gemini-3.1-flash-lite-preview"
+).split(",")
+
+# Proxy details (used for every provider)
+API_KEY = os.getenv("ANTHROPIC_API_KEY")
+BASE_URL = os.getenv("ANTHROPIC_BASE_URL")

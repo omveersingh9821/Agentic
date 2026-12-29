@@ -1,0 +1,49 @@
+# Agentic AI — topic by topic
+
+One topic at a time. Each topic has:
+- a doc here (`docs/topics/NN-name.md`): what, why, when, alternatives, diagrams
+- code in `src/` (one new file, short comments)
+- an endpoint you can try at http://127.0.0.1:8000/docs
+- tests in `tests/`
+
+Diagrams are Mermaid: they render in VS Code's Markdown preview (Cmd+Shift+V) and on GitHub.
+
+| # | Topic | Code | Endpoint | Status |
+|---|---|---|---|---|
+| 0 | Basics: tool use + agent loop (SDK, LangChain, LangGraph) | `agents/sdk_agent.py`, `lc_agent.py`, `graph_agent.py` | `/agent`, `/lc-agent`, `/graph-agent` | ✅ |
+| 1 | [Human-in-the-loop](01-human-in-the-loop.md) | `agents/hitl_agent.py` | `/hitl-agent` | ✅ |
+| 2 | Persistent memory (SQLite) | | | next |
+| 3 | Structured output | | | |
+| 4 | Streaming responses | | | |
+| 5 | Planning (plan → execute) | | | |
+| 6 | RAG (search your own documents) | | | |
+| 7 | Multi-agent (supervisor + workers) | | | |
+| 8 | MCP (plug in external tools) | | | |
+| 9 | Observability (tracing, cost) | | | |
+| 10 | Evals | | | |
+| 11 | Guardrails (prompt injection, limits) | | | |
+| 12 | Deployment | | | |
+
+## Folder structure
+
+```
+src/
+├── api.py                  # FastAPI app: every endpoint
+├── core/                   # shared by everything
+│   ├── config.py           #   settings from .env
+│   ├── llm.py              #   plain Anthropic SDK client
+│   └── models.py           #   any provider + fallbacks (LangChain)
+├── tools/                  # what agents can DO
+│   ├── basic.py            #   plain functions + JSON schemas (for the SDK agent)
+│   └── langchain_tools.py  #   same tools as @tool, plus risky send_email
+└── agents/                 # one file per agent / topic
+    ├── prompts.py          #   system prompts
+    ├── sdk_agent.py        #   Topic 0: hand-written loop
+    ├── lc_agent.py         #   Topic 0: LangChain create_agent
+    ├── graph_agent.py      #   Topic 0: LangGraph + memory
+    └── hitl_agent.py       #   Topic 1: human approval
+docs/topics/                # theory per topic (this folder)
+tests/                      # one test file per code file
+```
+
+Rule of thumb: **core** = how we talk to models, **tools** = actions, **agents** = decision logic, **api** = how the outside world calls it.

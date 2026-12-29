@@ -1,0 +1,36 @@
+[project]
+name = "agentic"
+version = "0.1.0"
+description = "Agentic AI learning project — one codebase grown module by module"
+authors = [
+    { name = "Omveer Singh", email = "omveersingh9821@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "anthropic>=2.25.0",
+    "fastapi[standard]>=0.168.5",
+    "langchain>=1.7.1",
+    "langchain-anthropic>=1.9.3",
+    "langchain-openai>=1.8.11",
+    "python-dotenv>=1.2.5",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.uv]
+package = false  # an app, not a library: code lives directly in src/
+
+[tool.ruff]
+line-length = 100
+src = ["src"]  # so ruff sorts our imports (core, tools, agents) as first-party
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]  # lets tests do "from core import config"

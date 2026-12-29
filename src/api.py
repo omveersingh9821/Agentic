@@ -1,0 +1,140 @@
+# The web API. Start it with:  uv run fastapi dev src/api.py
+# Then open http://127.0.0.1:8000/docs in your browser to try it.
+# Each new module adds one more endpoint here.
+
+from typing import Literal
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+
+from agents.graph_agent import draw_graph, run_graph_agent
+from agents.hitl_agent import is_waiting, resume_hitl_agent, run_hitl_agent
+from agents.lc_agent import run_lc_agent
+from agents.sdk_agent import run_agent
+from core import config
+from core.llm import ask
+from core.models import list_models, make_model
+
+app = FastAPI(title="Agentic AI")
+
+
+# Body for POST /ask: {"question": "...", "model": "gpt-5.5"}  (model is optional)
+class Question(BaseModel):
+    question: str
+    model: str | None = None
+
+
+# Body for POST /agent: {"goal": "..."}
+class Goal(BaseModel):
+    goal: str
+
+
+# Body for POST /lc-agent: {"goal": "...", "model": "gpt-5.5"}  (model is optional)
+class LCGoal(BaseModel):
+    goal: str
+    model: str | None = None
+
+
+# Body for POST /graph-agent. Send back the thread_id you got to continue a conversation.
+class GraphGoal(BaseModel):
+    goal: str
+    model: str | None = None
+    thread_id: str | None = None
+
+
+# Body for POST /hitl-agent/resume: the human's answer to a paused conversation.
+class Decision(BaseModel):
+    thread_id: str
+    decision: Literal["approve", "reject"]
+    model: str | None = None
+
+
+def check_model(model_name):
+    """Stop early with a clear message if the proxy doesn't offer this model."""
+    if model_name not in list_models():
+        raise HTTPException(400, f"Unknown model '{model_name}'. See GET /models for the list.")
+
+
+@app.get("/")
+def health():
+    """Check that the server is running."""
+    return {"status": "ok"}
+
+
+@app.get("/models")
+def models():
+    """All models the proxy offers (Claude, GPT, Gemini, ...)."""
+    return {"default": config.MODEL, "fallbacks": config.FALLBACK_MODELS, "models": list_models()}
+
+
+@app.get("/hello")
+def hello():
+    """Module 0: send 'Hello' to the model."""
+    return {"answer": ask("Hello")}
+
+
+@app.post("/ask")
+def ask_question(body: Question):
+    """Send your own question to any model."""
+    model_name = body.model or config.MODEL
+    check_model(model_name)
+    try:
+        reply = make_model(model_name).invoke(body.question)
+    except Exception as error:
+        raise HTTPException(502, f"Model '{model_name}' failed: {error}") from error
+    return {"model": model_name, "answer": reply.text}
+
+
+# Hand-written agent (plain Anthropic SDK, Claude only).
+@app.post("/agent")
+def agent(body: Goal):
+    """Give the agent a goal. It uses tools until it can answer."""
+    return run_agent(body.goal)
+
+
+# LangChain agent: any provider, with automatic fallback to backup models.
+@app.post("/lc-agent")
+def lc_agent(body: LCGoal):
+    """Same agent, built with LangChain. Optionally choose a model."""
+    model_name = body.model or config.MODEL
+    check_model(model_name)
+    try:
+        return run_lc_agent(body.goal, model_name)
+    except Exception as error:
+        # Reached only if the main model AND all backups failed.
+        raise HTTPException(502, f"All models failed: {error}") from error
+
+
+# LangGraph agent: the loop drawn as a graph, with memory per thread_id.
+@app.post("/graph-agent")
+def graph_agent(body: GraphGoal):
+    """Same agent as a LangGraph graph. Remembers the conversation (thread_id)."""
+    model_name = body.model or config.MODEL
+    check_model(model_name)
+    try:
+        return run_graph_agent(body.goal, model_name, body.thread_id)
+    except Exception as error:
+        raise HTTPException(502, f"All models failed: {error}") from error
+
+
+@app.get("/graph")
+def graph():
+    """The agent's graph as a Mermaid diagram (paste into https://mermaid.live)."""
+    return {"mermaid": draw_graph()}
+
+
+# Topic 1 - Human-in-the-loop: risky tools (send_email) wait for your approval.
+@app.post("/hitl-agent")
+def hitl_agent(body: GraphGoal):
+    """Like /graph-agent, but pauses before risky actions (e.g. sending an email)."""
+    model_name = body.model or config.MODEL
+    check_model(model_name)
+    return run_hitl_agent(body.goal, model_name, body.thread_id)
+
+
+@app.post("/hitl-agent/resume")
+def hitl_resume(body: Decision):
+    """Approve or reject the paused action, using the thread_id you got."""
+    if not is_waiting(body.thread_id):
+        raise HTTPException(404, "Nothing is waiting for approval on this thread_id.")
+    return resume_hitl_agent(body.thread_id, body.decision, body.model or config.MODEL)
