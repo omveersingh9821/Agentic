@@ -12,8 +12,10 @@ dependencies = [
     "langchain>=1.7.1",
     "langchain-anthropic>=1.9.3",
     "langchain-openai>=1.8.11",
+    "langchain-text-splitters>=1.2.0",
     "langgraph-checkpoint-sqlite>=3.2.0",
     "python-dotenv>=1.2.5",
+    "qdrant-client>=1.19",
 ]
 
 [dependency-groups]

@@ -22,10 +22,12 @@ AgenticAI/
 ├── src/
 │   ├── api.py            # FastAPI app: every endpoint
 │   ├── core/             # config.py, llm.py (Anthropic SDK), models.py (any provider + fallbacks), memory.py (SQLite)
+│   ├── rag/              # database.py (Qdrant), ingest.py (load, split, embed, store), retriever.py (search) — Topic 6
 │   ├── schemas/          # Pydantic shapes for model outputs (Topic 3)
 │   ├── tools/            # basic.py (plain functions), langchain_tools.py (@tool + risky send_email)
-│   ├── agents/           # prompts.py, sdk_agent, lc_agent, graph_agent, hitl_agent, structured_agent, stream_agent, plan_agent (one per topic)
+│   ├── agents/           # prompts.py, sdk_agent, lc_agent, graph_agent, hitl_agent, structured_agent, stream_agent, plan_agent, rag_agent (one per topic)
 │   └── static/           # stream.html demo page (Topic 4)
+├── knowledge/            # documents for RAG (sample SkyNest Air policies)
 ├── docs/topics/          # theory per topic: what, why, when, alternatives, Mermaid diagrams
 ├── tests/                # pytest, mirrors src/
 └── evals/                # eval datasets + runners          (M10)
@@ -192,3 +194,5 @@ _Append one entry per session: date · what was covered · what's next · open q
 - **2026-12-29** · **Topic 3: Structured output**: `schemas/outputs.py` (SupportTicket, WeatherReport), `agents/structured_agent.py` with 3 ways (SDK `messages.parse`, LangChain `with_structured_output(method="json_schema")`, `create_agent(response_format=...)`). `POST /extract`, `POST /weather-report`. Checked live on Claude, GPT and Gemini ✅. Learned: Opus 5.5 rejects forced tool calls, so use `json_schema`. 23 tests pass. **Next:** Topic 4, streaming.
 - **2026-12-30** · **Topic 4: Streaming**: `agents/stream_agent.py` (SDK `messages.stream` + LangGraph `stream_mode=["messages","updates"]`), SSE via `StreamingResponse`: `POST /stream/ask`, `POST /stream/agent`, demo page `GET /stream-demo`. Checked live: first token ~1.4 s; tool events + tokens on Claude and GPT ✅. 26 tests pass. **Next:** Topic 5, planning.
 - **2026-12-30** · **Topic 5: Planning**: `agents/plan_agent.py` (planner with structured `Plan` → executor loop with a small tool agent per step → finalizer; custom `PlanState` with an `operator.add` reducer). `POST /plan-agent`, `GET /plan-graph`. Checked live on Claude and GPT: correct 6-step plans, answer Mumbai ✅. ReAct did the same task 3× faster (12 s vs 36 s): planning pays off only on long tasks. 30 tests pass. **Next:** Topic 6, RAG.
+- **2026-12-30** · **Topic 6: RAG**: `knowledge/` (3 sample policy files for a made-up airline), `rag/ingest.py` (load → split 500/80 → embed with text-embedding-3-small via proxy → store), `rag/retriever.py`, `search_docs` tool, `agents/rag_agent.py` (classic + agentic). `POST /rag/ingest`, `/rag/search`, `/rag/ask`. Added numpy + langchain-text-splitters. Checked live: grounded answers with sources, "I don't know" for missing info, agent search + calculator ✅. 33 tests pass. **Next:** Topic 7, multi-agent.
+- **2026-12-30** · RAG storage moved to **Qdrant Cloud**: `rag/database.py` (official `qdrant-client` 1.21; `langchain-qdrant` was dropped because it pins an older client than our 1.20 server). Collection `skynest_policies` (other collections untouched). Credentials from `.env` (`CLUSTER_END_POINT`, `VECTOR_DB`). Tests use in-RAM Qdrant. Checked live: 6 points stored, same search scores, grounded answers ✅. 33 tests pass.

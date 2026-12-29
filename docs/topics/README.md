@@ -16,8 +16,8 @@ Diagrams are Mermaid: they render in VS Code's Markdown preview (Cmd+Shift+V) an
 | 3 | [Structured output](03-structured-output.md) | `schemas/outputs.py`, `agents/structured_agent.py` | `/extract`, `/weather-report` | ✅ |
 | 4 | [Streaming](04-streaming.md) | `agents/stream_agent.py`, `static/stream.html` | `/stream/ask`, `/stream/agent`, `/stream-demo` | ✅ |
 | 5 | [Planning (plan → execute)](05-planning.md) | `agents/plan_agent.py` | `/plan-agent`, `/plan-graph` | ✅ |
-| 6 | RAG (search your own documents) | | | next |
-| 7 | Multi-agent (supervisor + workers) | | | |
+| 6 | [RAG with Qdrant](06-rag.md) | `rag/`, `agents/rag_agent.py`, `knowledge/` | `/rag/ingest`, `/rag/search`, `/rag/ask` | ✅ |
+| 7 | Multi-agent (supervisor + workers) | | | next |
 | 8 | MCP (plug in external tools) | | | |
 | 9 | Observability (tracing, cost) | | | |
 | 10 | Evals | | | |
@@ -34,12 +34,16 @@ src/
 │   ├── config.py           #   settings from .env
 │   ├── llm.py              #   plain Anthropic SDK client
 │   ├── memory.py           #   SQLite checkpointer: saved conversations
-│   └── models.py           #   any provider + fallbacks (LangChain)
+│   └── models.py           #   any provider + fallbacks, embeddings (LangChain)
+├── rag/                    # Topic 6: search our own documents
+│   ├── database.py         #   Qdrant connection
+│   ├── ingest.py           #   load → split → embed → store in Qdrant
+│   └── retriever.py        #   find the closest chunks
 ├── schemas/                # shapes of model outputs (Pydantic)
 │   └── outputs.py          #   SupportTicket, WeatherReport, Plan
 ├── tools/                  # what agents can DO
 │   ├── basic.py            #   plain functions + JSON schemas (for the SDK agent)
-│   └── langchain_tools.py  #   same tools as @tool, plus risky send_email
+│   └── langchain_tools.py  #   @tool versions + send_email (risky) + search_docs (RAG)
 └── agents/                 # one file per agent / topic
     ├── prompts.py          #   system prompts
     ├── sdk_agent.py        #   Topic 0: hand-written loop
@@ -48,7 +52,9 @@ src/
     ├── hitl_agent.py       #   Topic 1: human approval
     ├── structured_agent.py #   Topic 3: typed outputs (SDK, LangChain, agent)
     ├── stream_agent.py     #   Topic 4: streaming tokens and steps
-    └── plan_agent.py       #   Topic 5: plan-and-execute
+    ├── plan_agent.py       #   Topic 5: plan-and-execute
+    └── rag_agent.py        #   Topic 6: classic + agentic RAG
+knowledge/                  # documents for RAG (sample: SkyNest Air policies)
 docs/topics/                # theory per topic (this folder)
 tests/                      # one test file per code file
 ```

@@ -15,6 +15,7 @@ from agents.hitl_agent import is_waiting, resume_hitl_agent, run_hitl_agent
 from agents.lc_agent import run_lc_agent
 from agents.plan_agent import draw_graph as draw_plan_graph
 from agents.plan_agent import run_plan_agent
+from agents.rag_agent import rag_answer, run_rag_agent
 from agents.sdk_agent import run_agent
 from agents.stream_agent import stream_answer, stream_graph_agent
 from agents.structured_agent import extract_ticket, extract_ticket_sdk, run_weather_report
@@ -22,6 +23,8 @@ from core import config
 from core.llm import ask
 from core.memory import delete_thread, get_messages, list_threads
 from core.models import list_models, make_model
+from rag.ingest import build_index
+from rag.retriever import search
 from schemas.outputs import SupportTicket, WeatherReport
 
 app = FastAPI(title="Agentic AI")
@@ -62,6 +65,18 @@ class Decision(BaseModel):
 class ExtractRequest(BaseModel):
     text: str
     method: Literal["langchain", "sdk"] = "langchain"
+    model: str | None = None
+
+
+# Bodies for the RAG endpoints (Topic 6).
+class SearchRequest(BaseModel):
+    query: str
+    k: int = 3
+
+
+class RagQuestion(BaseModel):
+    question: str
+    mode: Literal["agent", "classic"] = "agent"
     model: str | None = None
 
 
@@ -243,3 +258,26 @@ def plan_agent(body: LCGoal):
 def plan_graph():
     """The plan-and-execute graph as a Mermaid diagram."""
     return {"mermaid": draw_plan_graph()}
+
+
+# Topic 6 - RAG: answer questions from our own documents (knowledge/ folder).
+@app.post("/rag/ingest")
+def rag_ingest():
+    """Read knowledge/, split, embed and store in Qdrant. Run again after changing the files."""
+    return build_index()
+
+
+@app.post("/rag/search")
+def rag_search(body: SearchRequest):
+    """Only the retrieval step: the chunks closest in meaning to your query."""
+    return {"query": body.query, "results": search(body.query, body.k)}
+
+
+@app.post("/rag/ask")
+def rag_ask(body: RagQuestion):
+    """Ask about SkyNest Air. mode "classic" = search then answer; "agent" = agent decides."""
+    model_name = body.model or config.MODEL
+    check_model(model_name)
+    if body.mode == "classic":
+        return rag_answer(body.question, model_name)
+    return run_rag_agent(body.question, model_name)

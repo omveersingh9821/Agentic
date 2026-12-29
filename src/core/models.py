@@ -45,3 +45,14 @@ def list_models():
 def get_backup_models(model_name):
     """Backup models to try if the main one fails (never the main one itself)."""
     return [name for name in config.FALLBACK_MODELS if name != model_name]
+
+
+def make_embeddings():
+    """Embedding model (text → list of numbers), through the proxy in OpenAI format."""
+    from langchain_openai import OpenAIEmbeddings
+
+    return OpenAIEmbeddings(
+        model=config.EMBEDDING_MODEL,
+        base_url=f"{config.BASE_URL}/v1",
+        api_key=config.API_KEY,
+    )

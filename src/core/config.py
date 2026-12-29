@@ -23,3 +23,13 @@ BASE_URL = os.getenv("ANTHROPIC_BASE_URL")
 
 # Where conversations are saved (Topic 2). ":memory:" = RAM only, used by tests.
 MEMORY_DB = os.getenv("AGENTIC_MEMORY_DB", "data/memory.sqlite")
+
+# RAG (Topic 6)
+EMBEDDING_MODEL = os.getenv("AGENTIC_EMBEDDING_MODEL", "text-embedding-3-small")
+KNOWLEDGE_DIR = os.getenv("AGENTIC_KNOWLEDGE_DIR", "knowledge")
+
+# Qdrant vector database (Topic 6). Credentials live in .env, never in git.
+# ":memory:" = a temporary in-RAM Qdrant, used by tests.
+QDRANT_URL = os.getenv("QDRANT_URL") or os.getenv("CLUSTER_END_POINT")
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY") or os.getenv("VECTOR_DB")
+QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION", "skynest_policies")
