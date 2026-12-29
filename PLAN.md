@@ -22,10 +22,11 @@ AgenticAI/
 ├── src/
 │   ├── api.py            # FastAPI app: every endpoint
 │   ├── core/             # config.py, llm.py (Anthropic SDK), models.py (any provider + fallbacks), memory.py (SQLite)
+│   ├── mcp_servers/      # skynest_server.py: our MCP server (Topic 8)
 │   ├── rag/              # database.py (Qdrant), ingest.py (load, split, embed, store), retriever.py (search) — Topic 6
 │   ├── schemas/          # Pydantic shapes for model outputs (Topic 3)
 │   ├── tools/            # basic.py (plain functions), langchain_tools.py (@tool + risky send_email)
-│   ├── agents/           # prompts.py, sdk_agent, lc_agent, graph_agent, hitl_agent, structured_agent, stream_agent, plan_agent, rag_agent, team_agent (one per topic)
+│   ├── agents/           # prompts.py, sdk_agent, lc_agent, graph_agent, hitl_agent, structured_agent, stream_agent, plan_agent, rag_agent, team_agent, mcp_agent (one per topic)
 │   └── static/           # stream.html demo page (Topic 4)
 ├── knowledge/            # documents for RAG (sample SkyNest Air policies)
 ├── docs/topics/          # theory per topic: what, why, when, alternatives, Mermaid diagrams
@@ -197,3 +198,4 @@ _Append one entry per session: date · what was covered · what's next · open q
 - **2026-12-30** · **Topic 6: RAG**: `knowledge/` (3 sample policy files for a made-up airline), `rag/ingest.py` (load → split 500/80 → embed with text-embedding-3-small via proxy → store), `rag/retriever.py`, `search_docs` tool, `agents/rag_agent.py` (classic + agentic). `POST /rag/ingest`, `/rag/search`, `/rag/ask`. Added numpy + langchain-text-splitters. Checked live: grounded answers with sources, "I don't know" for missing info, agent search + calculator ✅. 33 tests pass. **Next:** Topic 7, multi-agent.
 - **2026-12-30** · RAG storage moved to **Qdrant Cloud**: `rag/database.py` (official `qdrant-client` 1.21; `langchain-qdrant` was dropped because it pins an older client than our 1.20 server). Collection `skynest_policies` (other collections untouched). Credentials from `.env` (`CLUSTER_END_POINT`, `VECTOR_DB`). Tests use in-RAM Qdrant. Checked live: 6 points stored, same search scores, grounded answers ✅. 33 tests pass.
 - **2026-12-30** · **Topic 7: Multi-agent**: `agents/team_agent.py`: supervisor (structured `Route` + `Command`) → policy_expert (search_docs) / weather_expert (weather, calculator) → writer; shared `TeamState` with `notes` reducer; `MAX_TURNS=5`. `POST /team`, `GET /team-graph`. Checked live: mixed question used both specialists (₹4,000 total, London 8°C); simple questions used one ✅. 39 tests pass. **Next:** Topic 8, MCP.
+- **2026-12-30** · **Topic 8: MCP**: `mcp_servers/skynest_server.py` (FastMCP: 3 tools, 1 resource, 1 prompt; stdio; quiet logs), `agents/mcp_agent.py` (langchain-mcp-adapters `MultiServerMCPClient` → `create_agent`, async). `GET /mcp/tools`, `POST /mcp-agent` (async). Checked live on Claude and GPT ✅. Doc includes Claude Code / MCP Inspector commands. 42 tests pass. **Next:** Topic 9, observability.

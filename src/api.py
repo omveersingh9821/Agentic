@@ -13,6 +13,7 @@ from pydantic import BaseModel
 from agents.graph_agent import draw_graph, run_graph_agent
 from agents.hitl_agent import is_waiting, resume_hitl_agent, run_hitl_agent
 from agents.lc_agent import run_lc_agent
+from agents.mcp_agent import list_mcp_tools, run_mcp_agent
 from agents.plan_agent import draw_graph as draw_plan_graph
 from agents.plan_agent import run_plan_agent
 from agents.rag_agent import rag_answer, run_rag_agent
@@ -301,3 +302,22 @@ def team(body: LCGoal):
 def team_graph():
     """The team's graph as a Mermaid diagram."""
     return {"mermaid": draw_team_graph()}
+
+
+# Topic 8 - MCP: the agent gets its tools from an MCP server (mcp_servers/skynest_server.py).
+# These are `async def` because talking to the MCP server is async.
+@app.get("/mcp/tools")
+async def mcp_tools():
+    """The tools our MCP server offers (asked over the MCP protocol)."""
+    return {"tools": await list_mcp_tools()}
+
+
+@app.post("/mcp-agent")
+async def mcp_agent(body: LCGoal):
+    """An agent whose tools all come from the MCP server."""
+    model_name = body.model or config.MODEL
+    check_model(model_name)
+    try:
+        return await run_mcp_agent(body.goal, model_name)
+    except Exception as error:
+        raise HTTPException(502, f"MCP agent failed: {error}") from error

@@ -18,8 +18,8 @@ Diagrams are Mermaid: they render in VS Code's Markdown preview (Cmd+Shift+V) an
 | 5 | [Planning (plan → execute)](05-planning.md) | `agents/plan_agent.py` | `/plan-agent`, `/plan-graph` | ✅ |
 | 6 | [RAG with Qdrant](06-rag.md) | `rag/`, `agents/rag_agent.py`, `knowledge/` | `/rag/ingest`, `/rag/search`, `/rag/ask` | ✅ |
 | 7 | [Multi-agent (supervisor + specialists)](07-multi-agent.md) | `agents/team_agent.py` | `/team`, `/team-graph` | ✅ |
-| 8 | MCP (plug in external tools) | | | next |
-| 9 | Observability (tracing, cost) | | | |
+| 8 | [MCP (plug in external tools)](08-mcp.md) | `mcp_servers/skynest_server.py`, `agents/mcp_agent.py` | `/mcp/tools`, `/mcp-agent` | ✅ |
+| 9 | Observability (tracing, cost) | | | next |
 | 10 | Evals | | | |
 | 11 | Guardrails (prompt injection, limits) | | | |
 | 12 | Deployment | | | |
@@ -35,6 +35,8 @@ src/
 │   ├── llm.py              #   plain Anthropic SDK client
 │   ├── memory.py           #   SQLite checkpointer: saved conversations
 │   └── models.py           #   any provider + fallbacks, embeddings (LangChain)
+├── mcp_servers/            # Topic 8: our MCP server (tools for any MCP app)
+│   └── skynest_server.py   #   search_policies, get_weather, calculate
 ├── rag/                    # Topic 6: search our own documents
 │   ├── database.py         #   Qdrant connection
 │   ├── ingest.py           #   load → split → embed → store in Qdrant
@@ -54,7 +56,8 @@ src/
     ├── stream_agent.py     #   Topic 4: streaming tokens and steps
     ├── plan_agent.py       #   Topic 5: plan-and-execute
     ├── rag_agent.py        #   Topic 6: classic + agentic RAG
-    └── team_agent.py       #   Topic 7: supervisor + specialist agents
+    ├── team_agent.py       #   Topic 7: supervisor + specialist agents
+    └── mcp_agent.py        #   Topic 8: agent with tools from an MCP server
 knowledge/                  # documents for RAG (sample: SkyNest Air policies)
 docs/topics/                # theory per topic (this folder)
 tests/                      # one test file per code file
