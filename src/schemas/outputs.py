@@ -32,3 +32,10 @@ class WeatherReport(BaseModel):
     cities: list[CityWeather]
     warmest_city: str
     summary: str = Field(description="One sentence comparing the cities")
+
+
+# --- Topic 5: a plan the agent writes BEFORE doing anything ---
+class Plan(BaseModel):
+    steps: list[str] = Field(
+        description="Short, ordered steps. Each step is one clear action, e.g. 'Get Delhi weather'"
+    )

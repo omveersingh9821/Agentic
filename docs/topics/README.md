@@ -15,8 +15,8 @@ Diagrams are Mermaid: they render in VS Code's Markdown preview (Cmd+Shift+V) an
 | 2 | [Persistent memory](02-persistent-memory.md) | `core/memory.py` | `/threads` | ✅ |
 | 3 | [Structured output](03-structured-output.md) | `schemas/outputs.py`, `agents/structured_agent.py` | `/extract`, `/weather-report` | ✅ |
 | 4 | [Streaming](04-streaming.md) | `agents/stream_agent.py`, `static/stream.html` | `/stream/ask`, `/stream/agent`, `/stream-demo` | ✅ |
-| 5 | Planning (plan → execute) | | | next |
-| 6 | RAG (search your own documents) | | | |
+| 5 | [Planning (plan → execute)](05-planning.md) | `agents/plan_agent.py` | `/plan-agent`, `/plan-graph` | ✅ |
+| 6 | RAG (search your own documents) | | | next |
 | 7 | Multi-agent (supervisor + workers) | | | |
 | 8 | MCP (plug in external tools) | | | |
 | 9 | Observability (tracing, cost) | | | |
@@ -36,7 +36,7 @@ src/
 │   ├── memory.py           #   SQLite checkpointer: saved conversations
 │   └── models.py           #   any provider + fallbacks (LangChain)
 ├── schemas/                # shapes of model outputs (Pydantic)
-│   └── outputs.py          #   SupportTicket, WeatherReport
+│   └── outputs.py          #   SupportTicket, WeatherReport, Plan
 ├── tools/                  # what agents can DO
 │   ├── basic.py            #   plain functions + JSON schemas (for the SDK agent)
 │   └── langchain_tools.py  #   same tools as @tool, plus risky send_email
@@ -47,7 +47,8 @@ src/
     ├── graph_agent.py      #   Topic 0: LangGraph + memory
     ├── hitl_agent.py       #   Topic 1: human approval
     ├── structured_agent.py #   Topic 3: typed outputs (SDK, LangChain, agent)
-    └── stream_agent.py     #   Topic 4: streaming tokens and steps
+    ├── stream_agent.py     #   Topic 4: streaming tokens and steps
+    └── plan_agent.py       #   Topic 5: plan-and-execute
 docs/topics/                # theory per topic (this folder)
 tests/                      # one test file per code file
 ```

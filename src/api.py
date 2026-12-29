@@ -13,6 +13,8 @@ from pydantic import BaseModel
 from agents.graph_agent import draw_graph, run_graph_agent
 from agents.hitl_agent import is_waiting, resume_hitl_agent, run_hitl_agent
 from agents.lc_agent import run_lc_agent
+from agents.plan_agent import draw_graph as draw_plan_graph
+from agents.plan_agent import run_plan_agent
 from agents.sdk_agent import run_agent
 from agents.stream_agent import stream_answer, stream_graph_agent
 from agents.structured_agent import extract_ticket, extract_ticket_sdk, run_weather_report
@@ -223,3 +225,21 @@ def stream_agent(body: GraphGoal):
 def stream_demo():
     """A small web page that shows /stream/agent live. Open it in your browser."""
     return FileResponse(Path(__file__).parent / "static" / "stream.html")
+
+
+# Topic 5 - Planning: write a plan first, then do it step by step, then answer.
+@app.post("/plan-agent")
+def plan_agent(body: LCGoal):
+    """Plan-and-execute agent. Returns the plan, each step's result, and the answer."""
+    model_name = body.model or config.MODEL
+    check_model(model_name)
+    try:
+        return run_plan_agent(body.goal, model_name)
+    except Exception as error:
+        raise HTTPException(502, f"Plan agent failed: {error}") from error
+
+
+@app.get("/plan-graph")
+def plan_graph():
+    """The plan-and-execute graph as a Mermaid diagram."""
+    return {"mermaid": draw_plan_graph()}

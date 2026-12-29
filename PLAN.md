@@ -24,7 +24,7 @@ AgenticAI/
 │   ├── core/             # config.py, llm.py (Anthropic SDK), models.py (any provider + fallbacks), memory.py (SQLite)
 │   ├── schemas/          # Pydantic shapes for model outputs (Topic 3)
 │   ├── tools/            # basic.py (plain functions), langchain_tools.py (@tool + risky send_email)
-│   ├── agents/           # prompts.py, sdk_agent, lc_agent, graph_agent, hitl_agent, structured_agent, stream_agent (one per topic)
+│   ├── agents/           # prompts.py, sdk_agent, lc_agent, graph_agent, hitl_agent, structured_agent, stream_agent, plan_agent (one per topic)
 │   └── static/           # stream.html demo page (Topic 4)
 ├── docs/topics/          # theory per topic: what, why, when, alternatives, Mermaid diagrams
 ├── tests/                # pytest, mirrors src/
@@ -191,3 +191,4 @@ _Append one entry per session: date · what was covered · what's next · open q
 - **2026-12-29** · **Topic 2: Persistent memory**: `core/memory.py` (SqliteSaver → `data/memory.sqlite`, git-ignored), used by graph and HITL agents. `GET /threads`, `GET/DELETE /threads/{id}`. Tests use `:memory:` (conftest). Checked live across a server restart: conversation remembered and paused approval resumed ✅. 20 tests pass. **Next:** Topic 3, structured output.
 - **2026-12-29** · **Topic 3: Structured output**: `schemas/outputs.py` (SupportTicket, WeatherReport), `agents/structured_agent.py` with 3 ways (SDK `messages.parse`, LangChain `with_structured_output(method="json_schema")`, `create_agent(response_format=...)`). `POST /extract`, `POST /weather-report`. Checked live on Claude, GPT and Gemini ✅. Learned: Opus 5.5 rejects forced tool calls, so use `json_schema`. 23 tests pass. **Next:** Topic 4, streaming.
 - **2026-12-30** · **Topic 4: Streaming**: `agents/stream_agent.py` (SDK `messages.stream` + LangGraph `stream_mode=["messages","updates"]`), SSE via `StreamingResponse`: `POST /stream/ask`, `POST /stream/agent`, demo page `GET /stream-demo`. Checked live: first token ~1.4 s; tool events + tokens on Claude and GPT ✅. 26 tests pass. **Next:** Topic 5, planning.
+- **2026-12-30** · **Topic 5: Planning**: `agents/plan_agent.py` (planner with structured `Plan` → executor loop with a small tool agent per step → finalizer; custom `PlanState` with an `operator.add` reducer). `POST /plan-agent`, `GET /plan-graph`. Checked live on Claude and GPT: correct 6-step plans, answer Mumbai ✅. ReAct did the same task 3× faster (12 s vs 36 s): planning pays off only on long tasks. 30 tests pass. **Next:** Topic 6, RAG.
