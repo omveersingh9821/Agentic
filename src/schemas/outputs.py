@@ -39,3 +39,12 @@ class Plan(BaseModel):
     steps: list[str] = Field(
         description="Short, ordered steps. Each step is one clear action, e.g. 'Get Delhi weather'"
     )
+
+
+# --- Topic 7: the supervisor's decision: who works next, on what ---
+class Route(BaseModel):
+    next: Literal["policy_expert", "weather_expert", "FINISH"] = Field(
+        description="Which specialist should work next, or FINISH if we can answer now"
+    )
+    task: str = Field(description="The exact job for that specialist (empty if FINISH)")
+    reason: str = Field(description="One short sentence: why this choice")

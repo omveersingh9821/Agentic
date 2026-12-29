@@ -19,6 +19,8 @@ from agents.rag_agent import rag_answer, run_rag_agent
 from agents.sdk_agent import run_agent
 from agents.stream_agent import stream_answer, stream_graph_agent
 from agents.structured_agent import extract_ticket, extract_ticket_sdk, run_weather_report
+from agents.team_agent import draw_graph as draw_team_graph
+from agents.team_agent import run_team
 from core import config
 from core.llm import ask
 from core.memory import delete_thread, get_messages, list_threads
@@ -281,3 +283,21 @@ def rag_ask(body: RagQuestion):
     if body.mode == "classic":
         return rag_answer(body.question, model_name)
     return run_rag_agent(body.question, model_name)
+
+
+# Topic 7 - Multi-agent: a supervisor sends work to specialist agents.
+@app.post("/team")
+def team(body: LCGoal):
+    """A supervisor delegates to a policy expert and a weather expert, then a writer answers."""
+    model_name = body.model or config.MODEL
+    check_model(model_name)
+    try:
+        return run_team(body.goal, model_name)
+    except Exception as error:
+        raise HTTPException(502, f"Team failed: {error}") from error
+
+
+@app.get("/team-graph")
+def team_graph():
+    """The team's graph as a Mermaid diagram."""
+    return {"mermaid": draw_team_graph()}

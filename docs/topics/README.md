@@ -17,8 +17,8 @@ Diagrams are Mermaid: they render in VS Code's Markdown preview (Cmd+Shift+V) an
 | 4 | [Streaming](04-streaming.md) | `agents/stream_agent.py`, `static/stream.html` | `/stream/ask`, `/stream/agent`, `/stream-demo` | ✅ |
 | 5 | [Planning (plan → execute)](05-planning.md) | `agents/plan_agent.py` | `/plan-agent`, `/plan-graph` | ✅ |
 | 6 | [RAG with Qdrant](06-rag.md) | `rag/`, `agents/rag_agent.py`, `knowledge/` | `/rag/ingest`, `/rag/search`, `/rag/ask` | ✅ |
-| 7 | Multi-agent (supervisor + workers) | | | next |
-| 8 | MCP (plug in external tools) | | | |
+| 7 | [Multi-agent (supervisor + specialists)](07-multi-agent.md) | `agents/team_agent.py` | `/team`, `/team-graph` | ✅ |
+| 8 | MCP (plug in external tools) | | | next |
 | 9 | Observability (tracing, cost) | | | |
 | 10 | Evals | | | |
 | 11 | Guardrails (prompt injection, limits) | | | |
@@ -40,7 +40,7 @@ src/
 │   ├── ingest.py           #   load → split → embed → store in Qdrant
 │   └── retriever.py        #   find the closest chunks
 ├── schemas/                # shapes of model outputs (Pydantic)
-│   └── outputs.py          #   SupportTicket, WeatherReport, Plan
+│   └── outputs.py          #   SupportTicket, WeatherReport, Plan, Route
 ├── tools/                  # what agents can DO
 │   ├── basic.py            #   plain functions + JSON schemas (for the SDK agent)
 │   └── langchain_tools.py  #   @tool versions + send_email (risky) + search_docs (RAG)
@@ -53,7 +53,8 @@ src/
     ├── structured_agent.py #   Topic 3: typed outputs (SDK, LangChain, agent)
     ├── stream_agent.py     #   Topic 4: streaming tokens and steps
     ├── plan_agent.py       #   Topic 5: plan-and-execute
-    └── rag_agent.py        #   Topic 6: classic + agentic RAG
+    ├── rag_agent.py        #   Topic 6: classic + agentic RAG
+    └── team_agent.py       #   Topic 7: supervisor + specialist agents
 knowledge/                  # documents for RAG (sample: SkyNest Air policies)
 docs/topics/                # theory per topic (this folder)
 tests/                      # one test file per code file
