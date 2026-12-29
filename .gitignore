@@ -1,6 +1,9 @@
 # secrets
 .env
 
+# saved conversations (Topic 2)
+data/
+
 # python / uv
 .venv/
 __pycache__/

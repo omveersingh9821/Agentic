@@ -12,27 +12,25 @@
 # Two LangGraph features make this work:
 #   interrupt(data)          pauses the graph and sends `data` to the caller
 #   Command(resume=answer)   continues the paused graph; interrupt() returns `answer`
-# The pause survives between HTTP requests because the checkpointer saved the state.
+# The pause survives between HTTP requests (and restarts) because the checkpointer
+# in core/memory.py saved the state to SQLite.
 
 import uuid
 from typing import Literal
 
 from langchain_core.messages import SystemMessage, ToolMessage
-from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.types import Command, interrupt
 
 from agents.prompts import SYSTEM_PROMPT
 from core import config
+from core.memory import memory  # saved to SQLite (Topic 2)
 from core.models import get_backup_models, make_model
 from tools.langchain_tools import RISKY_TOOLS, calculator, send_email, weather
 
 MAX_STEPS = 10
 TOOLS = [weather, calculator, send_email]
 TOOLS_BY_NAME = {t.name: t for t in TOOLS}
-
-# Needed for pausing: the paused state is saved here until the human answers.
-memory = InMemorySaver()
 
 
 def build_graph(model_name):

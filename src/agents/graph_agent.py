@@ -3,27 +3,24 @@
 #   START → model ──(tool needed?)── yes → tools → back to model
 #                         └──────── no  → END
 #
-# New here: memory. Each conversation has a thread_id; the checkpointer saves
-# its messages, so follow-up questions remember earlier ones.
+# Memory: each conversation has a thread_id; the checkpointer (core/memory.py)
+# saves its messages to SQLite, so follow-ups remember earlier ones, even after a restart.
 
 import uuid
 
 from langchain_core.messages import SystemMessage, ToolMessage
-from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, MessagesState, StateGraph
 
 from agents.prompts import SYSTEM_PROMPT
 from core import config
+from core.memory import memory  # saved to SQLite (Topic 2)
 from core.models import get_backup_models, make_model
 from tools.langchain_tools import calculator, weather
 
 MAX_STEPS = 10
 TOOLS = [weather, calculator]
 TOOLS_BY_NAME = {t.name: t for t in TOOLS}
-
-# Saves every conversation's messages in memory (lost on restart; a database later).
-memory = InMemorySaver()
 
 
 def build_graph(model_name):

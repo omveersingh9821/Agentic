@@ -20,3 +20,6 @@ FALLBACK_MODELS = os.getenv(
 # Proxy details (used for every provider)
 API_KEY = os.getenv("ANTHROPIC_API_KEY")
 BASE_URL = os.getenv("ANTHROPIC_BASE_URL")
+
+# Where conversations are saved (Topic 2). ":memory:" = RAM only, used by tests.
+MEMORY_DB = os.getenv("AGENTIC_MEMORY_DB", "data/memory.sqlite")

@@ -21,7 +21,7 @@ AgenticAI/
 ├── .env / .env.example   # secrets (never commit .env)
 ├── src/
 │   ├── api.py            # FastAPI app: every endpoint
-│   ├── core/             # config.py, llm.py (Anthropic SDK), models.py (any provider + fallbacks)
+│   ├── core/             # config.py, llm.py (Anthropic SDK), models.py (any provider + fallbacks), memory.py (SQLite)
 │   ├── tools/            # basic.py (plain functions), langchain_tools.py (@tool + risky send_email)
 │   └── agents/           # prompts.py, sdk_agent, lc_agent, graph_agent, hitl_agent (one per topic)
 ├── docs/topics/          # theory per topic: what, why, when, alternatives, Mermaid diagrams
@@ -186,3 +186,4 @@ _Append one entry per session: date · what was covered · what's next · open q
 - **2026-12-28** · LangGraph: `graph_agent.py` (StateGraph with `model` and `tools` nodes and a `needs_tool` edge rule; fallbacks via `with_fallbacks`; `InMemorySaver` memory per `thread_id`). `POST /graph-agent` and `GET /graph` (Mermaid diagram). Checked live: a follow-up ("And London?") remembered Delhi from turn 1 ✅; GPT works too. 14 tests pass. **Next ideas:** human approval (`interrupt`), saving memory to SQLite, or a planner node.
 - **2026-12-29** · Reorganised `src/` into `core/`, `tools/`, `agents/` (imports and tests updated). Started topic-by-topic learning in `docs/topics/`. **Topic 1: Human-in-the-loop**: `agents/hitl_agent.py` (interrupt + Command), `send_email` risky tool, `POST /hitl-agent` + `/hitl-agent/resume`. Checked live: approve, reject and no-pause cases ✅. 18 tests pass. **Next:** Topic 2, persistent memory (SQLite).
 - **2026-12-29** · Flattened the layout: removed the `src/agentic/` package level, so `core/`, `tools/`, `agents/` and `api.py` sit directly in `src/`. Imports are now `from core import config`. `pyproject.toml`: `[tool.uv] package = false`, pytest `pythonpath = ["src"]`. Start with `uv run fastapi dev src/api.py`. 18 tests pass; server checked live ✅.
+- **2026-12-29** · **Topic 2: Persistent memory**: `core/memory.py` (SqliteSaver → `data/memory.sqlite`, git-ignored), used by graph and HITL agents. `GET /threads`, `GET/DELETE /threads/{id}`. Tests use `:memory:` (conftest). Checked live across a server restart: conversation remembered and paused approval resumed ✅. 20 tests pass. **Next:** Topic 3, structured output.

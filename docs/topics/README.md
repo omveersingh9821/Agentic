@@ -12,8 +12,8 @@ Diagrams are Mermaid: they render in VS Code's Markdown preview (Cmd+Shift+V) an
 |---|---|---|---|---|
 | 0 | Basics: tool use + agent loop (SDK, LangChain, LangGraph) | `agents/sdk_agent.py`, `lc_agent.py`, `graph_agent.py` | `/agent`, `/lc-agent`, `/graph-agent` | ✅ |
 | 1 | [Human-in-the-loop](01-human-in-the-loop.md) | `agents/hitl_agent.py` | `/hitl-agent` | ✅ |
-| 2 | Persistent memory (SQLite) | | | next |
-| 3 | Structured output | | | |
+| 2 | [Persistent memory](02-persistent-memory.md) | `core/memory.py` | `/threads` | ✅ |
+| 3 | Structured output | | | next |
 | 4 | Streaming responses | | | |
 | 5 | Planning (plan → execute) | | | |
 | 6 | RAG (search your own documents) | | | |
@@ -32,6 +32,7 @@ src/
 ├── core/                   # shared by everything
 │   ├── config.py           #   settings from .env
 │   ├── llm.py              #   plain Anthropic SDK client
+│   ├── memory.py           #   SQLite checkpointer: saved conversations
 │   └── models.py           #   any provider + fallbacks (LangChain)
 ├── tools/                  # what agents can DO
 │   ├── basic.py            #   plain functions + JSON schemas (for the SDK agent)

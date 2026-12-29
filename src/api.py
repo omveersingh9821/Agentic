@@ -13,6 +13,7 @@ from agents.lc_agent import run_lc_agent
 from agents.sdk_agent import run_agent
 from core import config
 from core.llm import ask
+from core.memory import delete_thread, get_messages, list_threads
 from core.models import list_models, make_model
 
 app = FastAPI(title="Agentic AI")
@@ -138,3 +139,26 @@ def hitl_resume(body: Decision):
     if not is_waiting(body.thread_id):
         raise HTTPException(404, "Nothing is waiting for approval on this thread_id.")
     return resume_hitl_agent(body.thread_id, body.decision, body.model or config.MODEL)
+
+
+# Topic 2 - Persistent memory: conversations are saved in data/memory.sqlite.
+@app.get("/threads")
+def threads():
+    """All saved conversations (from /graph-agent and /hitl-agent)."""
+    return {"threads": list_threads()}
+
+
+@app.get("/threads/{thread_id}")
+def thread_messages(thread_id: str):
+    """Every saved message of one conversation."""
+    messages = get_messages(thread_id)
+    if not messages:
+        raise HTTPException(404, "No conversation with this thread_id.")
+    return {"thread_id": thread_id, "messages": messages}
+
+
+@app.delete("/threads/{thread_id}")
+def forget_thread(thread_id: str):
+    """Delete one conversation for good."""
+    delete_thread(thread_id)
+    return {"deleted": thread_id}
