@@ -20,6 +20,15 @@
   <div id="answer"></div>
 
 <script>
+// Topic 12: if the server needs an API key, ask once and remember it in this browser.
+function authHeaders(extra = {}) {
+  let key = localStorage.getItem("agentic_api_key");
+  if (key === null) {
+    key = prompt("API key (leave empty if the server has none):") || "";
+    localStorage.setItem("agentic_api_key", key);
+  }
+  return key ? {...extra, "X-API-Key": key} : extra;
+}
 async function run() {
   const steps = document.getElementById("steps");
   const answer = document.getElementById("answer");
@@ -28,7 +37,7 @@ async function run() {
   // POST the goal, then read the response body piece by piece as it arrives.
   const response = await fetch("/stream/agent", {
     method: "POST",
-    headers: {"Content-Type": "application/json"},
+    headers: authHeaders({"Content-Type": "application/json"}),
     body: JSON.stringify({goal: document.getElementById("goal").value}),
   });
   const reader = response.body.getReader();

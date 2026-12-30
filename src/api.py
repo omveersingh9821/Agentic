@@ -7,7 +7,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
@@ -24,6 +25,7 @@ from agents.structured_agent import extract_ticket, extract_ticket_sdk, run_weat
 from agents.team_agent import draw_graph as draw_team_graph
 from agents.team_agent import run_team
 from core import config
+from core.auth import caller_id, require_api_key
 from core.llm import ask
 from core.memory import delete_thread, get_messages, list_threads
 from core.models import list_models, make_model
@@ -46,7 +48,17 @@ async def lifespan(app):
         get_langfuse().flush()
 
 
-app = FastAPI(title="Agentic AI", lifespan=lifespan)
+# Topic 12: every endpoint runs require_api_key first (it skips public paths).
+app = FastAPI(title="Agentic AI", lifespan=lifespan, dependencies=[Depends(require_api_key)])
+
+# Let the websites listed in AGENTIC_CORS_ORIGINS call this API from a browser.
+if config.CORS_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=config.CORS_ORIGINS,
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=["Content-Type", "X-API-Key"],
+    )
 
 
 # Body for POST /ask: {"question": "...", "model": "gpt-5.5"}  (model is optional)
@@ -131,8 +143,24 @@ def check_model(model_name):
 
 @app.get("/")
 def health():
-    """Check that the server is running."""
+    """Liveness: is the server process running? (Cheap: no outside calls.)"""
     return {"status": "ok"}
+
+
+@app.get("/ready")
+def ready():
+    """Readiness: can it do real work? Checks settings and the vector database (Topic 12)."""
+    checks = {"model_key_set": bool(config.API_KEY)}
+    try:
+        from rag.database import get_client
+
+        get_client().get_collections()
+        checks["vector_db"] = True
+    except Exception:
+        checks["vector_db"] = False
+    if not all(checks.values()):
+        raise HTTPException(503, {"ready": False, "checks": checks})
+    return {"ready": True, "checks": checks}
 
 
 @app.get("/models")
@@ -417,8 +445,7 @@ limiter = RateLimiter(config.RATE_LIMIT_PER_MINUTE)
 @app.post("/safe-agent")
 def safe_agent(body: LCGoal, request: Request):
     """The RAG support agent, wrapped in guardrails. Try a prompt injection!"""
-    caller = request.client.host if request.client else "unknown"
-    if not limiter.allow(caller):
+    if not limiter.allow(caller_id(request)):
         raise HTTPException(429, f"Too many requests: max {config.RATE_LIMIT_PER_MINUTE} a minute.")
     model_name = body.model or config.MODEL
     check_model(model_name)

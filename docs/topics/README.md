@@ -22,7 +22,7 @@ Diagrams are Mermaid: they render in VS Code's Markdown preview (Cmd+Shift+V) an
 | 9 | [Observability (tracing, cost)](09-observability.md) | `observability/`, `static/traces.html` | `/traces`, `/traces/{id}`, `/traces-ui` | ✅ |
 | 10 | [Evals](10-evals.md) | `evaluation/`, `evals/datasets/` | `/evals/suites`, `/evals/run` | ✅ |
 | 11 | [Guardrails (prompt injection, PII, limits)](11-guardrails.md) | `guardrails/` | `/safe-agent` | ✅ |
-| 12 | Deployment | | | next |
+| 12 | [Deployment (auth, Docker, health checks)](12-deployment.md) | `core/auth.py`, `Dockerfile`, `docker-compose.yml` | `/ready` (+ API key on all) | ✅ |
 
 ## Folder structure
 
@@ -31,6 +31,7 @@ src/
 ├── api.py                  # FastAPI app: every endpoint
 ├── static/                 # demo pages: stream.html (Topic 4), traces.html (Topic 9)
 ├── core/                   # shared by everything
+│   ├── auth.py             # Topic 12: API-key login
 │   ├── config.py           #   settings from .env
 │   ├── llm.py              #   plain Anthropic SDK client
 │   ├── memory.py           #   SQLite checkpointer: saved conversations

@@ -1,0 +1,12 @@
+# Never copy these into the image (secrets, local data, caches, things the image rebuilds)
+.env
+.env.*
+!.env.example
+.venv/
+data/
+evals/results/
+.git/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/

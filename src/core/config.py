@@ -51,3 +51,11 @@ JUDGE_MODEL = os.getenv("AGENTIC_JUDGE_MODEL", MODEL)
 MAX_INPUT_CHARS = int(os.getenv("AGENTIC_MAX_INPUT_CHARS", "2000"))
 RATE_LIMIT_PER_MINUTE = int(os.getenv("AGENTIC_RATE_LIMIT_PER_MINUTE", "10"))
 GUARD_MODEL = os.getenv("AGENTIC_GUARD_MODEL", MODEL)  # model that classifies risky input
+
+# Deployment (Topic 12)
+# API keys that callers must send in the X-API-Key header. Comma-separated, so you can
+# give each app its own key and remove one without breaking the others.
+# Empty = no login needed (fine on your laptop, never on a public server).
+API_KEYS = [key.strip() for key in os.getenv("AGENTIC_API_KEYS", "").split(",") if key.strip()]
+# Websites (other domains) allowed to call this API from a browser. Empty = none.
+CORS_ORIGINS = [o.strip() for o in os.getenv("AGENTIC_CORS_ORIGINS", "").split(",") if o.strip()]
